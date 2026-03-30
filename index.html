@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL SIEM — Security Information & Event Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="scanline"></div>
+<div id="noise"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="brand">
+    <div class="brand-icon">⬡</div>
+    <div class="brand-text">
+      <span class="brand-name">SENTINEL</span>
+      <span class="brand-sub">SIEM v4.2.1</span>
+    </div>
+    <div class="status-dot active" title="System Active"></div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section-label">OPERATIONS</div>
+    <a href="#" class="nav-item active" data-view="dashboard">
+      <span class="nav-icon">◈</span><span>Dashboard</span>
+      <span class="nav-badge critical">3</span>
+    </a>
+    <a href="#" class="nav-item" data-view="logs">
+      <span class="nav-icon">≡</span><span>Log Aggregation</span>
+    </a>
+    <a href="#" class="nav-item" data-view="alerts">
+      <span class="nav-icon">◬</span><span>Alerts & Incidents</span>
+      <span class="nav-badge warning">7</span>
+    </a>
+    <a href="#" class="nav-item" data-view="threats">
+      <span class="nav-icon">◎</span><span>Threat Monitor</span>
+    </a>
+
+    <div class="nav-section-label">ANALYSIS</div>
+    <a href="#" class="nav-item" data-view="rules">
+      <span class="nav-icon">⬡</span><span>Rule Engine</span>
+    </a>
+    <a href="#" class="nav-item" data-view="correlation">
+      <span class="nav-icon">⌬</span><span>Correlation</span>
+    </a>
+    <a href="#" class="nav-item" data-view="reports">
+      <span class="nav-icon">▣</span><span>Reports</span>
+    </a>
+
+    <div class="nav-section-label">SYSTEM</div>
+    <a href="#" class="nav-item" data-view="sources">
+      <span class="nav-icon">◉</span><span>Data Sources</span>
+    </a>
+    <a href="#" class="nav-item" data-view="settings">
+      <span class="nav-icon">◧</span><span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sys-metric">
+      <span class="label">EPS</span>
+      <span class="val" id="eps-counter">4,832</span>
+    </div>
+    <div class="sys-metric">
+      <span class="label">UPTIME</span>
+      <span class="val" id="uptime-counter">99.97%</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <div class="topbar-left">
+      <h1 id="view-title">SECURITY OPERATIONS CENTER</h1>
+      <span class="breadcrumb">Dashboard / Overview</span>
+    </div>
+    <div class="topbar-right">
+      <div class="time-display" id="clock"></div>
+      <div class="threat-level" id="threat-level-badge">
+        <span class="tl-label">THREAT LEVEL</span>
+        <span class="tl-value elevated">ELEVATED</span>
+      </div>
+      <button class="btn-icon" id="toggle-realtime" title="Toggle Real-time Feed">
+        <span id="realtime-dot" class="pulse-dot"></span> LIVE
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== VIEWS ===== -->
+
+  <!-- DASHBOARD VIEW -->
+  <div id="view-dashboard" class="view active">
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card critical">
+        <div class="kpi-icon">⚠</div>
+        <div class="kpi-data">
+          <div class="kpi-value" id="kpi-critical">3</div>
+          <div class="kpi-label">Critical Alerts</div>
+        </div>
+        <div class="kpi-trend up">▲ 2</div>
+      </div>
+      <div class="kpi-card warning">
+        <div class="kpi-icon">◬</div>
+        <div class="kpi-data">
+          <div class="kpi-value" id="kpi-warnings">7</div>
+          <div class="kpi-label">Warnings</div>
+        </div>
+        <div class="kpi-trend up">▲ 1</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-icon">◈</div>
+        <div class="kpi-data">
+          <div class="kpi-value" id="kpi-events">284K</div>
+          <div class="kpi-label">Events/24h</div>
+        </div>
+        <div class="kpi-trend down">▼ 3%</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-icon">◎</div>
+        <div class="kpi-data">
+          <div class="kpi-value" id="kpi-blocked">1,247</div>
+          <div class="kpi-label">Threats Blocked</div>
+        </div>
+        <div class="kpi-trend up">▲ 12%</div>
+      </div>
+      <div class="kpi-card neutral">
+        <div class="kpi-icon">≡</div>
+        <div class="kpi-data">
+          <div class="kpi-value" id="kpi-sources">42</div>
+          <div class="kpi-label">Log Sources</div>
+        </div>
+        <div class="kpi-trend">— 0</div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="card-header">
+          <span class="card-title">EVENT VOLUME — 24H</span>
+          <div class="card-controls">
+            <button class="btn-xs active" data-chart="events24h" data-type="line">LINE</button>
+            <button class="btn-xs" data-chart="events24h" data-type="bar">BAR</button>
+          </div>
+        </div>
+        <canvas id="events24h" height="160"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="card-header">
+          <span class="card-title">SEVERITY DIST.</span>
+        </div>
+        <canvas id="severityDist" height="160"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="card-header">
+          <span class="card-title">TOP ATTACK TYPES</span>
+        </div>
+        <canvas id="attackTypes" height="160"></canvas>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+      <!-- LIVE FEED -->
+      <div class="panel live-feed-panel">
+        <div class="card-header">
+          <span class="card-title">LIVE EVENT FEED</span>
+          <span class="pulse-dot small"></span>
+        </div>
+        <div id="live-feed" class="live-feed"></div>
+      </div>
+
+      <!-- GEO THREATS -->
+      <div class="panel geo-panel">
+        <div class="card-header">
+          <span class="card-title">THREAT ORIGINS</span>
+        </div>
+        <div id="geo-map" class="geo-map">
+          <canvas id="worldMap" width="460" height="260"></canvas>
+          <div id="geo-hits"></div>
+        </div>
+        <div id="geo-table" class="geo-table"></div>
+      </div>
+
+      <!-- TOP SOURCES -->
+      <div class="panel sources-panel">
+        <div class="card-header">
+          <span class="card-title">TOP ALERT SOURCES</span>
+        </div>
+        <div id="top-sources" class="top-sources-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG AGGREGATION VIEW -->
+  <div id="view-logs" class="view">
+    <div class="view-toolbar">
+      <div class="search-bar">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="log-search" placeholder="Search logs: host:webserver01 severity:HIGH action:blocked..." />
+        <button class="btn-primary" id="log-search-btn">SEARCH</button>
+      </div>
+      <div class="filter-row">
+        <select id="filter-severity" class="select-filter">
+          <option value="">ALL SEVERITY</option>
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+          <option value="INFO">INFO</option>
+        </select>
+        <select id="filter-source" class="select-filter">
+          <option value="">ALL SOURCES</option>
+          <option value="firewall">Firewall</option>
+          <option value="ids">IDS/IPS</option>
+          <option value="auth">Auth Server</option>
+          <option value="endpoint">Endpoint</option>
+          <option value="webserver">Web Server</option>
+          <option value="dns">DNS</option>
+        </select>
+        <select id="filter-time" class="select-filter">
+          <option value="1h">Last 1 Hour</option>
+          <option value="6h">Last 6 Hours</option>
+          <option value="24h" selected>Last 24 Hours</option>
+          <option value="7d">Last 7 Days</option>
+        </select>
+        <button class="btn-secondary" id="export-logs">↓ EXPORT</button>
+        <button class="btn-secondary" id="refresh-logs">↺ REFRESH</button>
+      </div>
+    </div>
+
+    <div class="log-stats-bar">
+      <span id="log-count">Showing <strong>0</strong> events</span>
+      <div class="severity-pills" id="severity-pills"></div>
+    </div>
+
+    <div class="log-table-wrap">
+      <table class="log-table" id="log-table">
+        <thead>
+          <tr>
+            <th class="sortable" data-col="timestamp">TIMESTAMP ⇅</th>
+            <th class="sortable" data-col="severity">SEVERITY ⇅</th>
+            <th class="sortable" data-col="source">SOURCE ⇅</th>
+            <th>SRC IP</th>
+            <th>DST IP</th>
+            <th class="sortable" data-col="event">EVENT TYPE ⇅</th>
+            <th>MESSAGE</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="log-tbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="log-pagination"></div>
+  </div>
+
+  <!-- ALERTS VIEW -->
+  <div id="view-alerts" class="view">
+    <div class="alerts-header">
+      <div class="alert-filter-tabs">
+        <button class="tab-btn active" data-filter="all">ALL <span class="badge">10</span></button>
+        <button class="tab-btn" data-filter="critical">CRITICAL <span class="badge critical">3</span></button>
+        <button class="tab-btn" data-filter="high">HIGH <span class="badge warning">4</span></button>
+        <button class="tab-btn" data-filter="open">OPEN</button>
+        <button class="tab-btn" data-filter="closed">CLOSED</button>
+      </div>
+      <button class="btn-primary" id="create-alert-rule">+ CREATE RULE</button>
+    </div>
+    <div id="alerts-list" class="alerts-list"></div>
+
+    <!-- ALERT DETAIL MODAL -->
+    <div id="alert-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box">
+        <div class="modal-header">
+          <span id="modal-title">Alert Detail</span>
+          <button class="modal-close">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREAT MONITOR VIEW -->
+  <div id="view-threats" class="view">
+    <div class="threats-grid">
+      <div class="threat-card-big">
+        <div class="card-header"><span class="card-title">ACTIVE THREAT ACTORS</span></div>
+        <div id="threat-actors-list" class="threat-actors-list"></div>
+      </div>
+      <div class="threat-card-big">
+        <div class="card-header"><span class="card-title">MITRE ATT&CK COVERAGE</span></div>
+        <div id="mitre-matrix" class="mitre-matrix"></div>
+      </div>
+      <div class="threat-card-big">
+        <div class="card-header"><span class="card-title">IOC WATCHLIST</span></div>
+        <div class="ioc-toolbar">
+          <input type="text" id="ioc-input" placeholder="Add IP, domain, hash..." class="ioc-input"/>
+          <select id="ioc-type" class="select-filter">
+            <option value="ip">IP Address</option>
+            <option value="domain">Domain</option>
+            <option value="hash">File Hash</option>
+            <option value="url">URL</option>
+          </select>
+          <button class="btn-primary" id="add-ioc">ADD IOC</button>
+        </div>
+        <div id="ioc-list" class="ioc-list"></div>
+      </div>
+      <div class="threat-card-big">
+        <div class="card-header"><span class="card-title">THREAT INTELLIGENCE FEED</span></div>
+        <div id="ti-feed" class="ti-feed"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULE ENGINE VIEW -->
+  <div id="view-rules" class="view">
+    <div class="rules-layout">
+      <div class="rules-list-panel">
+        <div class="card-header">
+          <span class="card-title">DETECTION RULES</span>
+          <button class="btn-primary small" id="new-rule-btn">+ NEW</button>
+        </div>
+        <div id="rules-list" class="rules-list"></div>
+      </div>
+      <div class="rule-editor-panel" id="rule-editor-panel">
+        <div class="card-header">
+          <span class="card-title" id="rule-editor-title">RULE EDITOR</span>
+          <div>
+            <button class="btn-secondary small" id="test-rule-btn">▶ TEST</button>
+            <button class="btn-primary small" id="save-rule-btn">SAVE</button>
+          </div>
+        </div>
+        <div class="rule-form" id="rule-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Rule Name</label>
+              <input type="text" id="rule-name" placeholder="e.g. Brute Force Detection" class="form-input"/>
+            </div>
+            <div class="form-group">
+              <label>Severity</label>
+              <select id="rule-severity" class="select-filter">
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM" selected>MEDIUM</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="rule-category" class="select-filter">
+                <option>Brute Force</option>
+                <option>Lateral Movement</option>
+                <option>Exfiltration</option>
+                <option>Privilege Escalation</option>
+                <option>Malware</option>
+                <option>Reconnaissance</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>Condition (SPL-like Query)</label>
+            <textarea id="rule-query" class="code-editor" placeholder='event_type="failed_login" | stats count by src_ip | where count > 5 | within 5m'></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Threshold</label>
+              <input type="number" id="rule-threshold" value="5" class="form-input"/>
+            </div>
+            <div class="form-group">
+              <label>Time Window</label>
+              <select id="rule-window" class="select-filter">
+                <option>1 minute</option>
+                <option selected>5 minutes</option>
+                <option>15 minutes</option>
+                <option>1 hour</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Action</label>
+              <select id="rule-action" class="select-filter">
+                <option>Alert Only</option>
+                <option>Alert + Block</option>
+                <option>Alert + Notify</option>
+                <option>Alert + Isolate</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>Description</label>
+            <input type="text" id="rule-desc" placeholder="Describe what this rule detects..." class="form-input"/>
+          </div>
+          <div id="rule-test-output" class="rule-test-output hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CORRELATION VIEW -->
+  <div id="view-correlation" class="view">
+    <div class="corr-layout">
+      <div class="corr-left">
+        <div class="panel">
+          <div class="card-header"><span class="card-title">CORRELATION CHAINS</span></div>
+          <div id="corr-chains" class="corr-chains"></div>
+        </div>
+      </div>
+      <div class="corr-right">
+        <div class="panel">
+          <div class="card-header"><span class="card-title">TIMELINE ANALYSIS</span></div>
+          <canvas id="corrTimeline" height="200"></canvas>
+        </div>
+        <div class="panel">
+          <div class="card-header"><span class="card-title">ENTITY RELATIONSHIPS</span></div>
+          <canvas id="entityGraph" width="500" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS VIEW -->
+  <div id="view-reports" class="view">
+    <div class="reports-grid">
+      <div class="report-card" data-report="executive">
+        <div class="report-icon">▣</div>
+        <div class="report-info">
+          <div class="report-name">Executive Summary</div>
+          <div class="report-desc">High-level security posture overview</div>
+        </div>
+        <button class="btn-secondary small" onclick="generateReport('executive')">GENERATE</button>
+      </div>
+      <div class="report-card" data-report="incidents">
+        <div class="report-icon">◬</div>
+        <div class="report-info">
+          <div class="report-name">Incident Report</div>
+          <div class="report-desc">Detailed incident analysis & timeline</div>
+        </div>
+        <button class="btn-secondary small" onclick="generateReport('incidents')">GENERATE</button>
+      </div>
+      <div class="report-card" data-report="compliance">
+        <div class="report-icon">◎</div>
+        <div class="report-info">
+          <div class="report-name">Compliance Report</div>
+          <div class="report-desc">SOC2, ISO27001, PCI-DSS status</div>
+        </div>
+        <button class="btn-secondary small" onclick="generateReport('compliance')">GENERATE</button>
+      </div>
+      <div class="report-card" data-report="threat">
+        <div class="report-icon">◈</div>
+        <div class="report-info">
+          <div class="report-name">Threat Intelligence</div>
+          <div class="report-desc">IOC analysis & threat actor profiles</div>
+        </div>
+        <button class="btn-secondary small" onclick="generateReport('threat')">GENERATE</button>
+      </div>
+    </div>
+    <div id="report-output" class="report-output hidden"></div>
+  </div>
+
+  <!-- DATA SOURCES VIEW -->
+  <div id="view-sources" class="view">
+    <div class="sources-toolbar">
+      <button class="btn-primary" id="add-source-btn">+ ADD SOURCE</button>
+    </div>
+    <div id="sources-grid" class="sources-grid"></div>
+
+    <div id="add-source-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box">
+        <div class="modal-header">
+          <span>ADD DATA SOURCE</span>
+          <button class="modal-close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Source Name</label>
+            <input type="text" id="src-name" class="form-input" placeholder="e.g. Production Firewall"/>
+          </div>
+          <div class="form-group">
+            <label>Source Type</label>
+            <select id="src-type" class="select-filter">
+              <option>Firewall</option><option>IDS/IPS</option><option>Web Server</option>
+              <option>Auth Server</option><option>Endpoint</option><option>DNS</option>
+              <option>Cloud</option><option>Database</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Protocol</label>
+            <select id="src-protocol" class="select-filter">
+              <option>Syslog (UDP)</option><option>Syslog (TCP)</option>
+              <option>SNMP</option><option>REST API</option><option>File</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Host / IP</label>
+            <input type="text" id="src-host" class="form-input" placeholder="192.168.1.1 or hostname"/>
+          </div>
+          <button class="btn-primary" id="save-source-btn">ADD SOURCE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS VIEW -->
+  <div id="view-settings" class="view">
+    <div class="settings-grid">
+      <div class="settings-section">
+        <h3>NOTIFICATIONS</h3>
+        <div class="setting-row">
+          <label>Email Alerts</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <label>Slack Integration</label>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <label>PagerDuty</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <label>Webhook</label>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>RETENTION</h3>
+        <div class="setting-row">
+          <label>Log Retention (days)</label>
+          <input type="number" value="90" class="form-input small-input"/>
+        </div>
+        <div class="setting-row">
+          <label>Alert Retention (days)</label>
+          <input type="number" value="365" class="form-input small-input"/>
+        </div>
+        <div class="setting-row">
+          <label>Archive to Cold Storage</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>PERFORMANCE</h3>
+        <div class="setting-row">
+          <label>Max EPS</label>
+          <input type="number" value="50000" class="form-input small-input"/>
+        </div>
+        <div class="setting-row">
+          <label>Real-time Processing</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <label>ML Anomaly Detection</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h3>THREAT INTEL</h3>
+        <div class="setting-row">
+          <label>VirusTotal Integration</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <label>AbuseIPDB</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <label>MISP Feed</label>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <label>Auto-update IOCs</label>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+    <div class="settings-save-row">
+      <button class="btn-primary" onclick="showToast('Settings saved successfully','success')">SAVE SETTINGS</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
